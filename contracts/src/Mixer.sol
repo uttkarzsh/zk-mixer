@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 contract Mixer{
 
-    IVerifier public i_verifier;
+    IVerifier public immutable i_verifier;
 
     mapping(bytes32 => bool) public s_commitments;
 
@@ -23,7 +23,7 @@ contract Mixer{
         if(s_commitments[_commitment]){
             revert Mixer__CommitmentAlreadyAdded(_commitment);
         }
-
+        _insert(_commitment);
         s_commitments[_commitment] = true;
     }
 
