@@ -65,7 +65,7 @@ contract IncrementalMerkleTree {
         else revert IncrementalMerkleTree__IndexOutOfBounds(i);
     }
 
-    function _insert(bytes32 leaf) internal{
+    function _insert(bytes32 leaf) internal returns(uint32){
         uint32 _nextLeafIndex = s_nextLeafIndex;
         uint32 currentIndex = _nextLeafIndex;
         bytes32 currentHash = leaf;
@@ -88,6 +88,11 @@ contract IncrementalMerkleTree {
             }
 
             currentHash = Field.toBytes32(i_hasher.hash_2(Field.toField(left), Field.toField(right)));
+            currentIndex = currentIndex/2;
         }
+        s_root = currentHash;
+        s_nextLeafIndex = _nextLeafIndex + 1;
+
+        return _nextLeafIndex;
     }
 }
