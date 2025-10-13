@@ -1,1 +1,3 @@
 circuits/target
+contracts/cache/
+contracts/out/
