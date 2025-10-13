@@ -18,7 +18,7 @@ contract Mixer is IncrementalMerkleTree{
 
     error Mixer__InvalidAmount(uint256 amountSent, uint256 amountExpected);
     error Mixer__CommitmentAlreadyAdded(bytes32 commitment);
-    error Mixer__RootMismatch(bytes32 givenRoot, bytes32 expectedRoot);
+    error Mixer__RootMismatch(bytes32 givenRoot);
     error Mixer__NullifierAlreadyUsed(bytes32 usedNullifier);
     error Mixer__InvalidProof();      
     error Mixer__TransferFailed(address recipient, uint256 amount);
@@ -41,8 +41,8 @@ contract Mixer is IncrementalMerkleTree{
     }
 
     function withdraw(bytes calldata _proof, bytes32 _root, bytes32 _nullifierHash, address _recipient) external{
-        if(_root != s_root){
-            revert Mixer__RootMismatch(_root, s_root);
+        if(isKnownRoot(_root)){
+            revert Mixer__RootMismatch(_root);
         }
         if(s_nullifierHashes[_nullifierHash]){
             revert Mixer__NullifierAlreadyUsed(_nullifierHash);

@@ -6,10 +6,13 @@ import { Poseidon2, Field } from "@poseidon/Poseidon2.sol";
 contract IncrementalMerkleTree {
     uint32 public immutable i_depth;
     Poseidon2 public immutable i_hasher;
-    bytes32 public s_root;
     uint32 public s_nextLeafIndex;
 
+    mapping(uint256 => bytes32) public s_roots;
     mapping(uint32 => bytes32) public s_cachedSubtrees;
+
+    uint32 public constant ROOT_HISTORY_SIZE = 30;
+    uint32 public s_currentRootIndex;
 
     error IncrementalMerkleTree__ZeroDepth();
     error IncrementalMerkleTree__HighDepth();
@@ -26,7 +29,7 @@ contract IncrementalMerkleTree {
         i_depth = _depth;
         i_hasher = _hasher;
 
-        s_root = zeros(_depth-1);
+        s_roots[0] = zeros(_depth-1);
     }
 
     function zeros(uint32 i) public pure returns(bytes32){
@@ -90,9 +93,31 @@ contract IncrementalMerkleTree {
             currentHash = Field.toBytes32(i_hasher.hash_2(Field.toField(left), Field.toField(right)));
             currentIndex = currentIndex/2;
         }
-        s_root = currentHash;
+        uint32 newRootIndex = (s_currentRootIndex + 1) % ROOT_HISTORY_SIZE;
+        s_currentRootIndex = newRootIndex;
+        s_roots[newRootIndex] = currentHash;
         s_nextLeafIndex = _nextLeafIndex + 1;
 
         return _nextLeafIndex;
+    }
+
+    function isKnownRoot(bytes32 _root) public view returns(bool){
+        if(_root == bytes32(0)){
+            return false;
+        }
+
+        uint32 _currentRootIndex = s_currentRootIndex;
+        uint32 i =_currentRootIndex;
+
+        do {
+            if(s_roots[i] == _root){
+                return true;
+            }
+            if(i == 0){
+                i = ROOT_HISTORY_SIZE;
+            }
+        } while (i != _currentRootIndex);
+
+        return false;
     }
 }
