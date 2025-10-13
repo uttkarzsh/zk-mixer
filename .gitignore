@@ -1,3 +1,4 @@
 circuits/target
 contracts/cache/
 contracts/out/
+contracts/js-scripts/node_modules/
