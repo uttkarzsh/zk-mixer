@@ -53,7 +53,7 @@ contract MixerTest is Test {
     }
 
     function testDeposit() public {
-        (bytes32 _commitment, bytes32 _nullifier, bytes32 _secret) = _getCommitment();
+        (bytes32 _commitment,,) = _getCommitment();
         console.log("Commitment: ");
         console.logBytes32(_commitment);
 
@@ -78,7 +78,8 @@ contract MixerTest is Test {
         //get proof
 
         bytes memory _proof =  _getProof(_nullifier, _secret, recipient, leaves);
-
+         console.log("Proof: ");
+         console.logBytes(_proof);
         //withdraw
     }
 }
