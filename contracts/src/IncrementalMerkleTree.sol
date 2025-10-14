@@ -116,6 +116,7 @@ contract IncrementalMerkleTree {
             if(i == 0){
                 i = ROOT_HISTORY_SIZE;
             }
+            i--;
         } while (i != _currentRootIndex);
 
         return false;

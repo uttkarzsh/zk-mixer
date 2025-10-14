@@ -34,7 +34,7 @@ contract MixerTest is Test {
         (_commitment, _nullifier, _secret) = abi.decode(result, (bytes32, bytes32, bytes32));
     }
 
-    function _getProof(bytes32 _nullifier, bytes32 _secret, address _recipient, bytes32[] memory _leaves) public returns(bytes memory proof){
+    function _getProof(bytes32 _nullifier, bytes32 _secret, address _recipient, bytes32[] memory _leaves) public returns(bytes memory proof, bytes32[] memory publicInputs){
         string[] memory inputs = new string[](6 + _leaves.length);
         inputs[0] = "npx";
         inputs[1] = "tsx";
@@ -49,7 +49,7 @@ contract MixerTest is Test {
 
         bytes memory result = vm.ffi(inputs);
 
-        proof = abi.decode(result, (bytes));
+        (proof, publicInputs) = abi.decode(result, (bytes, bytes32[]));
     }
 
     function testDeposit() public {
@@ -77,9 +77,10 @@ contract MixerTest is Test {
 
         //get proof
 
-        bytes memory _proof =  _getProof(_nullifier, _secret, recipient, leaves);
-         console.log("Proof: ");
-         console.logBytes(_proof);
+        (bytes memory proof, bytes32[] memory publicInputs) =  _getProof(_nullifier, _secret, recipient, leaves);
+
         //withdraw
+        assertTrue(verifier.verify(proof, publicInputs));
+        mixer.withdraw(proof, publicInputs[0], publicInputs[1], address(uint160(uint256(publicInputs[2]))));
     }
 }

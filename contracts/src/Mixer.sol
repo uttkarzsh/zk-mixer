@@ -41,7 +41,7 @@ contract Mixer is IncrementalMerkleTree{
     }
 
     function withdraw(bytes calldata _proof, bytes32 _root, bytes32 _nullifierHash, address _recipient) external{
-        if(isKnownRoot(_root)){
+        if(!isKnownRoot(_root)){
             revert Mixer__RootMismatch(_root);
         }
         if(s_nullifierHashes[_nullifierHash]){
@@ -49,9 +49,9 @@ contract Mixer is IncrementalMerkleTree{
         }
 
         bytes32[] memory publicInputs = new bytes32[](3);
-        publicInputs[1] = _root;
-        publicInputs[2] = _nullifierHash;
-        publicInputs[3] = bytes32(uint256(uint160(_recipient)));
+        publicInputs[0] = _root;
+        publicInputs[1] = _nullifierHash;
+        publicInputs[2] = bytes32(uint256(uint160(_recipient)));
         if(!i_verifier.verify(_proof, publicInputs)){
             revert Mixer__InvalidProof();
         }

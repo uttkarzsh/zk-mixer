@@ -30,7 +30,7 @@ export default async function generateProof(){
         const input = {
             root: merkleProof.root,
             nullifier_hash: nullifierHash.toString(),
-            recipient: inputs[2],
+            _recipient: inputs[2],
 
             nullifier: nullifier.toString(),
             secret: secret.toString(),
