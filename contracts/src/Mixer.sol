@@ -3,8 +3,9 @@ pragma solidity ^0.8.24;
 
 import { IVerifier } from "./Verifier.sol";
 import { IncrementalMerkleTree, Poseidon2 } from "./IncrementalMerkleTree.sol";
+import { ReentrancyGuard } from "@openzeppelin/utils/ReentrancyGuard.sol";
 
-contract Mixer is IncrementalMerkleTree{
+contract Mixer is IncrementalMerkleTree, ReentrancyGuard{
 
     IVerifier public immutable i_verifier;
 
@@ -27,7 +28,7 @@ contract Mixer is IncrementalMerkleTree{
         i_verifier = _verifier;
     }
 
-    function deposit(bytes32 _commitment) payable external{
+    function deposit(bytes32 _commitment) payable external nonReentrant{
         if(msg.value != 0.001 ether){
             revert Mixer__InvalidAmount(msg.value, DENOMINATION);
         }
@@ -40,7 +41,7 @@ contract Mixer is IncrementalMerkleTree{
         emit Deposit(_commitment, insertedIndex, block.timestamp);
     }
 
-    function withdraw(bytes calldata _proof, bytes32 _root, bytes32 _nullifierHash, address _recipient) external{
+    function withdraw(bytes calldata _proof, bytes32 _root, bytes32 _nullifierHash, address _recipient) external nonReentrant{
         if(!isKnownRoot(_root)){
             revert Mixer__RootMismatch(_root);
         }

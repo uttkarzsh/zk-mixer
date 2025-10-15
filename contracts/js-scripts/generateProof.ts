@@ -26,7 +26,7 @@ export default async function generateProof(){
     try{
         const noir = new Noir(circuit);
         const honk = new UltraHonkBackend(circuit.bytecode, {threads: 1});
-
+  
         const input = {
             root: merkleProof.root,
             nullifier_hash: nullifierHash.toString(),

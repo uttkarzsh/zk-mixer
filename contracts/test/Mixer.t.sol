@@ -60,6 +60,7 @@ contract MixerTest is Test {
         vm.expectEmit(true, false, false, true);
         emit Mixer.Deposit(_commitment, 0, block.timestamp);
         mixer.deposit{value: 0.001 ether}(_commitment);
+        assertEq(address(mixer).balance, 0.001 ether);
     }
 
     function testWithdraw() public {
@@ -71,6 +72,7 @@ contract MixerTest is Test {
         vm.expectEmit(true, false, false, true);
         emit Mixer.Deposit(_commitment, 0, block.timestamp);
         mixer.deposit{value: 0.001 ether}(_commitment);
+        assertEq(address(mixer).balance, 0.001 ether);
 
         bytes32[] memory leaves = new bytes32[](1);
         leaves[0] = _commitment;
@@ -82,5 +84,6 @@ contract MixerTest is Test {
         //withdraw
         assertTrue(verifier.verify(proof, publicInputs));
         mixer.withdraw(proof, publicInputs[0], publicInputs[1], address(uint160(uint256(publicInputs[2]))));
+        assertEq(recipient.balance, 0.001 ether);
     }
 }
